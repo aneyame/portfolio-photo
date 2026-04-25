@@ -26,7 +26,6 @@ function GalleryColumn({
   photos, 
   colIndex,
   columnsCount,
-  filteredPhotos, 
   onPhotoSelect 
 }: { 
   photos: Photo[], 
