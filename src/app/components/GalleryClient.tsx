@@ -32,7 +32,6 @@ function GalleryColumn({
   photos: Photo[], 
   colIndex: number, 
   columnsCount: number,
-  filteredPhotos: Photo[], 
   onPhotoSelect: (p: Photo) => void 
 }) {
   const { scrollY } = useScroll();
@@ -67,8 +66,6 @@ function GalleryColumn({
         style={{ display: 'flex', flexDirection: 'column' }}
       >
         {photos.map((photo) => {
-          const isVisible = filteredPhotos.some(p => p.id === photo.id);
-          
           // Calcul d'un espacement aléatoire mais stable (pseudo-random)
           let charSum = 0;
           for (let i = 0; i < photo.id.length; i++) {
@@ -80,7 +77,7 @@ function GalleryColumn({
           return (
             <div 
               key={photo.id}
-              className={`masonry-item ${isVisible ? 'masonry-item-visible' : 'masonry-item-hidden'}`}
+              className="masonry-item masonry-item-visible"
               onClick={() => onPhotoSelect(photo)}
               style={{ cursor: 'pointer', marginBottom: `${randomExtraMargin}rem` }}
             >
@@ -131,25 +128,25 @@ export default function GalleryClient({ initialPhotos, initialQuickFilters, chil
     return result;
   }, [initialPhotos, searchTerm, deviceFilter]);
 
-  const sortedPhotos = useMemo(() => {
-    if (sortOrder === 'random') return initialPhotos;
-    let sorted = [...initialPhotos];
+  const sortedAndFilteredPhotos = useMemo(() => {
+    if (sortOrder === 'random') return filteredPhotos;
+    let sorted = [...filteredPhotos];
     if (sortOrder === 'newest') {
       sorted.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     } else if (sortOrder === 'oldest') {
       sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
     }
     return sorted;
-  }, [initialPhotos, sortOrder]);
+  }, [filteredPhotos, sortOrder]);
 
   // Répartition des photos dans les colonnes
   const columns = useMemo(() => {
     const cols: Photo[][] = Array.from({ length: columnsCount }, () => []);
-    sortedPhotos.forEach((photo, idx) => {
+    sortedAndFilteredPhotos.forEach((photo, idx) => {
       cols[idx % columnsCount].push(photo);
     });
     return cols;
-  }, [sortedPhotos, columnsCount]);
+  }, [sortedAndFilteredPhotos, columnsCount]);
 
   return (
     <>
@@ -221,7 +218,6 @@ export default function GalleryClient({ initialPhotos, initialQuickFilters, chil
             photos={colPhotos} 
             colIndex={idx} 
             columnsCount={columnsCount}
-            filteredPhotos={filteredPhotos} 
             onPhotoSelect={setSelectedPhoto} 
           />
         ))}
