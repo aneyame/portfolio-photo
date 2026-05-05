@@ -19,9 +19,20 @@ const initDb = async () => {
         height INTEGER,
         device VARCHAR(50) DEFAULT 'camera',
         date VARCHAR(50) DEFAULT '',
+        is_favorite BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    try {
+      await pool.query(`ALTER TABLE photos ADD COLUMN is_favorite BOOLEAN DEFAULT FALSE;`);
+    } catch (e: any) {
+      // Ignore error if column already exists (42701 duplicate_column)
+      if (e.code !== '42701') {
+        console.error("Erreur lors de l'ajout de la colonne is_favorite:", e);
+      }
+    }
+
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS settings (

@@ -16,10 +16,10 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   if (!isAuthenticated) return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
 
   try {
-    const { keywords, device, date } = await request.json();
+    const { keywords, device, date, isFavorite } = await request.json();
     await query(
-      'UPDATE photos SET keywords = $1, device = $2, date = $3 WHERE id = $4',
-      [keywords, device || 'camera', date || '', id]
+      'UPDATE photos SET keywords = $1, device = $2, date = $3, is_favorite = $4 WHERE id = $5',
+      [keywords, device || 'camera', date || '', isFavorite || false, id]
     );
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -10,6 +10,7 @@ interface FileData {
   keywords: string;
   device: string;
   date: string;
+  isFavorite: boolean;
 }
 
 export default function UploadForm({ onUploadSuccess }: { onUploadSuccess: () => void }) {
@@ -42,7 +43,8 @@ export default function UploadForm({ onUploadSuccess }: { onUploadSuccess: () =>
       preview: URL.createObjectURL(file),
       keywords: '',
       device: 'camera',
-      date: ''
+      date: '',
+      isFavorite: false
     }));
     setFilesData(prev => [...prev, ...newFilesData]);
   };
@@ -76,6 +78,10 @@ export default function UploadForm({ onUploadSuccess }: { onUploadSuccess: () =>
     setFilesData(prev => prev.map(fd => fd.id === id ? { ...fd, date: newDate } : fd));
   };
 
+  const updateFavorite = (id: string, isFavorite: boolean) => {
+    setFilesData(prev => prev.map(fd => fd.id === id ? { ...fd, isFavorite } : fd));
+  };
+
   const removeFile = (id: string) => {
     setFilesData(prev => {
       const fileToRemove = prev.find(fd => fd.id === id);
@@ -96,6 +102,7 @@ export default function UploadForm({ onUploadSuccess }: { onUploadSuccess: () =>
       formData.append('keywords', fd.keywords);
       formData.append('device', fd.device);
       formData.append('date', fd.date);
+      formData.append('isFavorite', String(fd.isFavorite));
 
       try {
         const res = await fetch('/api/upload', {
@@ -205,6 +212,19 @@ export default function UploadForm({ onUploadSuccess }: { onUploadSuccess: () =>
                       style={{ marginRight: '0.5rem', cursor: 'pointer' }}
                     />
                     iPhone
+                  </label>
+                </div>
+
+                <div style={{ marginTop: '0.8rem' }}>
+                  <label style={{ color: 'var(--text-color)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                    <input 
+                      type="checkbox" 
+                      checked={fd.isFavorite} 
+                      onChange={(e) => updateFavorite(fd.id, e.target.checked)} 
+                      disabled={isUploading}
+                      style={{ marginRight: '0.5rem', cursor: 'pointer' }}
+                    />
+                    ⭐️ Marquer comme favori
                   </label>
                 </div>
               </div>

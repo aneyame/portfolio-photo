@@ -14,6 +14,7 @@ interface Photo {
   created_at: string;
   device?: string;
   date?: string;
+  is_favorite?: boolean;
 }
 
 interface GalleryClientProps {
@@ -102,6 +103,7 @@ export default function GalleryClient({ initialPhotos, initialQuickFilters, chil
   const [columnsCount, setColumnsCount] = useState(3);
   const [sortOrder, setSortOrder] = useState<'random' | 'newest' | 'oldest'>('random');
   const [deviceFilter, setDeviceFilter] = useState<'all' | 'camera' | 'iphone'>('all');
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
 
   useEffect(() => {
     const updateCols = () => {
@@ -120,12 +122,15 @@ export default function GalleryClient({ initialPhotos, initialQuickFilters, chil
     if (deviceFilter !== 'all') {
       result = result.filter(photo => (photo.device || 'camera') === deviceFilter);
     }
+    if (showFavoritesOnly) {
+      result = result.filter(photo => photo.is_favorite);
+    }
     if (searchTerm.trim()) {
       const lowerSearch = searchTerm.toLowerCase();
       result = result.filter(photo => photo.keywords.toLowerCase().includes(lowerSearch));
     }
     return result;
-  }, [initialPhotos, searchTerm, deviceFilter]);
+  }, [initialPhotos, searchTerm, deviceFilter, showFavoritesOnly]);
 
   const sortedAndFilteredPhotos = useMemo(() => {
     if (sortOrder === 'random') return filteredPhotos;
@@ -207,6 +212,26 @@ export default function GalleryClient({ initialPhotos, initialQuickFilters, chil
             </div>
           </div>
 
+          {/* LIGNE 3 : Favoris */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem' }}>
+            <button 
+              className={`filter-btn ${showFavoritesOnly ? 'active' : ''}`}
+              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+              style={{
+                background: showFavoritesOnly ? 'var(--text-color)' : 'transparent',
+                color: showFavoritesOnly ? 'var(--bg-color)' : 'var(--text-color)',
+                border: '1px solid var(--border-color)',
+                padding: '0.5rem 1rem',
+                borderRadius: '99px',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                fontWeight: '500'
+              }}
+            >
+              ⭐️ favoris
+            </button>
+          </div>
+
         </div>
       </div>
 
@@ -246,6 +271,9 @@ export default function GalleryClient({ initialPhotos, initialQuickFilters, chil
               />
             </div>
             <div className="lightbox-keywords">
+              {selectedPhoto.is_favorite && (
+                <span className="keyword-bubble" style={{ border: '1px solid #ffd700', color: '#ffd700' }}>⭐️ Favori</span>
+              )}
               {selectedPhoto.device === 'iphone' ? (
                 <span className="keyword-bubble" style={{ border: '1px solid #ffffff' }}>📱 Shot on iPhone</span>
               ) : (

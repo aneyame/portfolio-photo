@@ -9,6 +9,7 @@ export default function PhotoTable({ photos, onRefresh }: { photos: any[], onRef
   const [editKeywords, setEditKeywords] = useState('');
   const [editDevice, setEditDevice] = useState('camera');
   const [editDate, setEditDate] = useState('');
+  const [editFavorite, setEditFavorite] = useState(false);
   const [photoToDelete, setPhotoToDelete] = useState<string | null>(null);
 
   const startEdit = (photo: any) => {
@@ -16,6 +17,7 @@ export default function PhotoTable({ photos, onRefresh }: { photos: any[], onRef
     setEditKeywords(photo.keywords);
     setEditDevice(photo.device || 'camera');
     setEditDate(photo.date || '');
+    setEditFavorite(photo.is_favorite || false);
   };
 
   const cancelEdit = () => {
@@ -27,7 +29,7 @@ export default function PhotoTable({ photos, onRefresh }: { photos: any[], onRef
       const res = await fetch(`/api/photos/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ keywords: editKeywords, device: editDevice, date: editDate })
+        body: JSON.stringify({ keywords: editKeywords, device: editDevice, date: editDate, isFavorite: editFavorite })
       });
       if (res.ok) {
         setEditingId(null);
@@ -115,10 +117,22 @@ export default function PhotoTable({ photos, onRefresh }: { photos: any[], onRef
                       value={editDate}
                       onChange={(e) => setEditDate(e.target.value)}
                     />
+                    <label style={{ color: 'var(--text-color)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', cursor: 'pointer', marginTop: '0.2rem' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={editFavorite} 
+                        onChange={(e) => setEditFavorite(e.target.checked)} 
+                        style={{ marginRight: '0.5rem', cursor: 'pointer' }}
+                      />
+                      ⭐️ Favori
+                    </label>
                   </div>
                 ) : (
                   <div>
-                    <div style={{ marginBottom: '0.2rem' }}>{photo.keywords}</div>
+                    <div style={{ marginBottom: '0.2rem' }}>
+                      {photo.is_favorite && <span style={{ marginRight: '0.5rem' }}>⭐️</span>}
+                      {photo.keywords}
+                    </div>
                     <small style={{ color: 'var(--text-muted)' }}>
                       {photo.device === 'iphone' ? '📱 iPhone' : '📷 Appareil Photo'}
                       {photo.date ? ` • ${photo.date}` : ''}

@@ -24,6 +24,7 @@ export async function POST(request: Request) {
     const keywords = formData.get('keywords') as string || '';
     const device = formData.get('device') as string || 'camera';
     const date = formData.get('date') as string || '';
+    const isFavorite = formData.get('isFavorite') === 'true';
 
     if (!file) {
       return NextResponse.json({ error: 'Aucun fichier fourni' }, { status: 400 });
@@ -48,8 +49,8 @@ export async function POST(request: Request) {
 
     // Enregistrement dans PostgreSQL
     await query(
-      'INSERT INTO photos (id, filename, public_id, keywords, width, height, device, date) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
-      [id, uploadResult.secure_url, uploadResult.public_id, keywords, uploadResult.width, uploadResult.height, device, date]
+      'INSERT INTO photos (id, filename, public_id, keywords, width, height, device, date, is_favorite) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+      [id, uploadResult.secure_url, uploadResult.public_id, keywords, uploadResult.width, uploadResult.height, device, date, isFavorite]
     );
 
     return NextResponse.json({ success: true, id, filename: uploadResult.secure_url });
